@@ -111,6 +111,17 @@ Get-ChildItem -Path $inner.FullName -Force | ForEach-Object {
 }
 Write-Ok "代码已就位"
 
+# 关键：Windows PowerShell 5.1 按本地 ANSI 代码页读取 .ps1，
+# UTF-8 无 BOM 的中文注释会被读成乱码并吞掉引号，导致 ParserError。
+# 这里统一把所有 .ps1 重写为 UTF-8 with BOM + CRLF，彻底规避编码问题。
+$utf8Bom = New-Object System.Text.UTF8Encoding($true)
+Get-ChildItem -Path $Dir -Filter *.ps1 -Recurse -Force | ForEach-Object {
+  $text = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8)
+  $text = $text -replace "`r`n", "`n" -replace "`n", "`r`n"
+  [System.IO.File]::WriteAllText($_.FullName, $text, $utf8Bom)
+}
+Write-Ok "脚本编码已统一为 UTF-8 BOM"
+
 if (-not (Test-Path (Join-Path $Dir "deploy-win.ps1"))) {
   Write-Err "部署目录中缺少 deploy-win.ps1"
   exit 1
