@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小王智能桌面 · 管理后台</title>
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <!-- 登录页 -->
+  <div id="loginView" class="login-view">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="logo">
+          <svg viewBox="0 0 64 64" width="46" height="46">
+            <rect x="4" y="6" width="56" height="38" rx="6" fill="#2b5796"/>
+            <rect x="8" y="10" width="48" height="30" rx="3" fill="#4a90d9"/>
+            <rect x="12" y="13" width="14" height="11" rx="2" fill="#f7c948"/>
+            <rect x="29" y="13" width="14" height="11" rx="2" fill="#fff"/>
+            <rect x="29" y="26" width="14" height="11" rx="2" fill="#7ed06a"/>
+            <rect x="12" y="26" width="14" height="11" rx="2" fill="#b7d9f7"/>
+            <rect x="20" y="46" width="24" height="5" rx="2" fill="#16315f"/>
+            <rect x="44" y="44" width="18" height="18" rx="5" fill="#fff" stroke="#d7dee8" stroke-width="1.5"/>
+            <text x="53" y="57" font-size="13" font-weight="900" font-style="italic" fill="#1e88e5" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif">S</text>
+          </svg>
+        </div>
+        <div>
+          <h1>小王智能桌面</h1>
+          <p>云端服务管理后台</p>
+        </div>
+      </div>
+      <form id="loginForm" autocomplete="on">
+        <label>管理员账号</label>
+        <input id="loginAccount" type="text" placeholder="请输入账号" autocomplete="username" required />
+        <label>密码</label>
+        <input id="loginPassword" type="password" placeholder="请输入密码" autocomplete="current-password" required />
+        <div id="loginError" class="login-error"></div>
+        <button type="submit" class="btn primary block" id="loginBtn">登 录</button>
+      </form>
+      <div class="login-foot">仅限管理员账号登录 · 登录操作会被记录</div>
+    </div>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="appView" class="app-view hidden">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="logo sm">
+          <svg viewBox="0 0 64 64" width="30" height="30">
+            <rect x="4" y="6" width="56" height="38" rx="6" fill="#2b5796"/>
+            <rect x="8" y="10" width="48" height="30" rx="3" fill="#4a90d9"/>
+            <rect x="44" y="44" width="18" height="18" rx="5" fill="#fff"/>
+            <text x="53" y="57" font-size="13" font-weight="900" font-style="italic" fill="#1e88e5" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif">S</text>
+          </svg>
+        </div>
+        <span>小王管理后台</span>
+      </div>
+
+      <nav class="side-nav" id="sideNav">
+        <a data-page="dashboard" class="active"><i>📊</i><span>数据看板</span></a>
+        <a data-page="users"><i>👥</i><span>用户管理</span></a>
+        <a data-page="energy"><i>⚡</i><span>能量流水</span></a>
+        <a data-page="ailogs"><i>🤖</i><span>AI 调用日志</span></a>
+        <a data-page="orders"><i>🧾</i><span>订单管理</span></a>
+        <a data-page="redeem"><i>🎟️</i><span>兑换码</span></a>
+        <a data-page="announcements"><i>📢</i><span>公告管理</span></a>
+        <a data-page="versions"><i>📦</i><span>版本管理</span></a>
+        <a data-page="settings"><i>⚙️</i><span>系统配置</span></a>
+        <a data-page="audit"><i>🛡️</i><span>审计日志</span></a>
+      </nav>
+
+      <div class="side-foot">
+        <div class="admin-info">
+          <div class="avatar" id="adminAvatar">A</div>
+          <div class="admin-meta">
+            <div class="name" id="adminName">-</div>
+            <div class="role">管理员</div>
+          </div>
+        </div>
+        <button class="btn ghost sm block" id="btnLogout">退出登录</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="page-title" id="pageTitle">数据看板</div>
+        <div class="topbar-right">
+          <span class="chip" id="serverTime">-</span>
+          <button class="btn ghost sm" id="btnRefresh">刷新</button>
+        </div>
+      </header>
+
+      <div class="content" id="content">
+        <!-- 数据看板 -->
+        <section class="page" data-page="dashboard">
+          <div class="stat-grid" id="statGrid"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h3>近 14 天趋势</h3><div class="legend"><span class="dot reg"></span>新增注册<span class="dot ai"></span>AI 调用</div></div>
+              <div class="chart" id="trendChart"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h3>模型调用分布（近 30 天）</h3></div>
+              <div id="modelList" class="model-list"></div>
+              <div class="llm-status" id="llmStatus"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>运维信息</h3></div>
+            <div class="ops-info" id="opsInfo"></div>
+          </div>
+        </section>
+
+        <!-- 用户管理 -->
+        <section class="page hidden" data-page="users">
+          <div class="toolbar">
+            <input id="userSearch" class="input" placeholder="搜索账号 / 昵称 / 手机 / 邮箱" />
+            <select id="userStatus" class="select">
+              <option value="">全部状态</option>
+              <option value="active">正常</option>
+              <option value="disabled">已停用</option>
+            </select>
+            <select id="userVip" class="select">
+              <option value="">全部会员</option>
+              <option value="1">VIP</option>
+              <option value="0">普通</option>
+            </select>
+            <select id="userRole" class="select">
+              <option value="">全部角色</option>
+              <option value="user">普通用户</option>
+              <option value="admin">管理员</option>
+            </select>
+            <button class="btn" id="btnUserSearch">查询</button>
+            <button class="btn ghost" id="btnUserReset">重置</button>
+            <div class="spacer"></div>
+            <button class="btn primary" id="btnNewUser">＋ 新建用户</button>
+          </div>
+          <div class="card">
+            <table class="table" id="userTable">
+              <thead>
+                <tr>
+                  <th>ID</th><th>账号</th><th>昵称</th><th>角色</th><th>状态</th>
+                  <th>VIP</th><th>能量</th><th>额度</th><th>AI 调用</th><th>最近登录</th><th>操作</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="pager" id="userPager"></div>
+          </div>
+        </section>
+
+        <!-- 能量流水 -->
+        <section class="page hidden" data-page="energy">
+          <div class="toolbar">
+            <input id="energyUserId" class="input sm" placeholder="按用户 ID 筛选" />
+            <button class="btn" id="btnEnergySearch">查询</button>
+            <div class="spacer"></div>
+            <button class="btn primary" id="btnBatchEnergy">批量发放能量</button>
+          </div>
+          <div class="card">
+            <table class="table" id="energyTable">
+              <thead>
+                <tr><th>ID</th><th>用户</th><th>变动</th><th>余额</th><th>原因</th><th>关联</th><th>操作人</th><th>备注</th><th>时间</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="pager" id="energyPager"></div>
+          </div>
+        </section>
+
+        <!-- AI 日志 -->
+        <section class="page hidden" data-page="ailogs">
+          <div class="toolbar">
+            <input id="aiUserId" class="input sm" placeholder="按用户 ID 筛选" />
+            <select id="aiKind" class="select">
+              <option value="">全部场景</option>
+              <option value="chat">对话</option>
+              <option value="todo">写待办</option>
+              <option value="report">写周报</option>
+            </select>
+            <label class="check"><input type="checkbox" id="aiOnlyFail" />仅看失败</label>
+            <button class="btn" id="btnAiSearch">查询</button>
+          </div>
+          <div class="card">
+            <table class="table" id="aiTable">
+              <thead>
+                <tr><th>ID</th><th>用户</th><th>场景</th><th>厂商/模型</th><th>选项</th><th>字数</th><th>Token</th><th>能量</th><th>耗时</th><th>结果</th><th>时间</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="pager" id="aiPager"></div>
+          </div>
+        </section>
+
+        <!-- 订单 -->
+        <section class="page hidden" data-page="orders">
+          <div class="toolbar">
+            <select id="orderStatus" class="select">
+              <option value="">全部状态</option>
+              <option value="pending">待支付</option>
+              <option value="paid">已支付</option>
+              <option value="canceled">已取消</option>
+            </select>
+            <button class="btn" id="btnOrderSearch">查询</button>
+          </div>
+          <div class="card">
+            <table class="table" id="orderTable">
+              <thead>
+                <tr><th>订单号</th><th>用户</th><th>套餐</th><th>金额(分)</th><th>状态</th><th>能量</th><th>VIP 天数</th><th>创建时间</th><th>支付时间</th><th>操作</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="pager" id="orderPager"></div>
+          </div>
+        </section>
+
+        <!-- 兑换码 -->
+        <section class="page hidden" data-page="redeem">
+          <div class="toolbar">
+            <select id="redeemStatus" class="select">
+              <option value="">全部状态</option>
+              <option value="unused">未使用</option>
+              <option value="used">已使用</option>
+              <option value="disabled">已作废</option>
+            </select>
+            <input id="redeemBatch" class="input sm" placeholder="按批次筛选" />
+            <button class="btn" id="btnRedeemSearch">查询</button>
+            <div class="spacer"></div>
+            <button class="btn primary" id="btnGenCodes">＋ 批量生成</button>
+          </div>
+          <div class="card">
+            <table class="table" id="redeemTable">
+              <thead>
+                <tr><th>ID</th><th>兑换码</th><th>类型</th><th>面值</th><th>状态</th><th>使用者</th><th>使用时间</th><th>批次</th><th>过期</th><th>操作</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="pager" id="redeemPager"></div>
+          </div>
+        </section>
+
+        <!-- 公告 -->
+        <section class="page hidden" data-page="announcements">
+          <div class="toolbar">
+            <div class="spacer"></div>
+            <button class="btn primary" id="btnNewAnn">＋ 发布公告</button>
+          </div>
+          <div class="card">
+            <table class="table" id="annTable">
+              <thead>
+                <tr><th>ID</th><th>标题</th><th>级别</th><th>置顶</th><th>启用</th><th>生效时间</th><th>创建时间</th><th>操作</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 版本 -->
+        <section class="page hidden" data-page="versions">
+          <div class="toolbar">
+            <div class="spacer"></div>
+            <button class="btn primary" id="btnNewVersion">＋ 发布版本</button>
+          </div>
+          <div class="card">
+            <table class="table" id="versionTable">
+              <thead>
+                <tr><th>ID</th><th>版本号</th><th>渠道</th><th>强制</th><th>最低版本</th><th>标题</th><th>下载链接</th><th>启用</th><th>发布时间</th><th>操作</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 系统配置 -->
+        <section class="page hidden" data-page="settings">
+          <div class="card">
+            <div class="card-head"><h3>AI 大模型</h3></div>
+            <div class="form-grid" id="formLlm"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>能量计费</h3></div>
+            <div class="form-grid" id="formEnergy"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>注册与安全</h3></div>
+            <div class="form-grid" id="formSecurity"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>天气与客户端</h3></div>
+            <div class="form-grid" id="formMisc"></div>
+          </div>
+          <div class="toolbar">
+            <div class="spacer"></div>
+            <button class="btn ghost" id="btnReloadSettings">重新载入</button>
+            <button class="btn primary" id="btnSaveSettings">保存全部配置</button>
+          </div>
+        </section>
+
+        <!-- 审计 -->
+        <section class="page hidden" data-page="audit">
+          <div class="toolbar">
+            <input id="auditAction" class="input sm" placeholder="按动作过滤，如 user.disable" />
+            <button class="btn" id="btnAuditSearch">查询</button>
+          </div>
+          <div class="card">
+            <table class="table" id="auditTable">
+              <thead>
+                <tr><th>ID</th><th>管理员</th><th>动作</th><th>对象</th><th>对象 ID</th><th>详情</th><th>IP</th><th>时间</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <div class="pager" id="auditPager"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- 通用弹窗 -->
+  <div id="modalMask" class="modal-mask hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <span id="modalTitle">标题</span>
+        <button class="x" id="modalClose">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <!-- 用户详情抽屉 -->
+  <div id="drawerMask" class="drawer-mask hidden">
+    <div class="drawer">
+      <div class="drawer-head">
+        <span id="drawerTitle">用户详情</span>
+        <button class="x" id="drawerClose">×</button>
+      </div>
+      <div class="drawer-body" id="drawerBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
