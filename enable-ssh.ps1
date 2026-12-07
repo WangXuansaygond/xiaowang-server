@@ -1,4 +1,4 @@
-# 在服务器上开启 SSH（Windows Server 2025）
+﻿# 在服务器上开启 SSH（Windows Server 2025）
 # 用法：管理员 PowerShell 执行
 #   powershell -ExecutionPolicy Bypass -File .\enable-ssh.ps1
 
