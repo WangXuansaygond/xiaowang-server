@@ -1,4 +1,4 @@
-# 在服务器上开启 SSH（Windows Server 2025）—— 使用 2222 端口
+﻿# 在服务器上开启 SSH（Windows Server 2025）—— 使用 2222 端口
 # 原因：公网 22 端口被另一台 Ubuntu 机器应答，无法用于本机
 # 用法：管理员 PowerShell 执行
 #   powershell -ExecutionPolicy Bypass -File .\enable-ssh-2222.ps1
